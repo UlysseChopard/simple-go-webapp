@@ -1,38 +1,23 @@
 package main
 
 import (
-	"fmt"
-	"net/http"
+	"log"
+
+	"github.com/UlysseChopard/simple-go-webapp/server"
+	"github.com/UlysseChopard/simple-go-webapp/todos"
+	"github.com/cvilsmeier/sqinn-go/v2"
 )
 
 func main() {
-	http.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "text/html")
-		fmt.Fprintln(w, `
-		<!DOCTYPE html>
-		<html lang="en">
-		<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, inital-scale=1.0">
-		<title>HTMX Demo</title>
-		<script src="https://unpkg.com/htmx.org"></script>
-		</head>
-		<body>
-		<h1>HTMX Demo</h1>
-		<div id="content">
-		<p>Click the button to fetch updated content!</p>
-		</div>
-		<button hx-get="/update" hx-target="#content" hx-swap="innerHTML">
-		Get Updated Content
-		</button>
-		</body>
-		</html>
-		`)
+	sq := sqinn.MustLaunch(sqinn.Options{
+		Db: ":memory:",
 	})
-	http.HandleFunc("/update", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html")
-		fmt.Fprintln(w, `<p>Content updated at: `+r.RemoteAddr+`</p>`)
-	})
-	fmt.Println("Server running at http://localhost:8080")
-	http.ListenAndServe(":8080", nil)
+	defer sq.Close()
+	sq.MustExecSql("CREATE TABLE todos (id INTEGER PRIMARY KEY NOT NULL, title TEXT, completed INTEGER)")
+	defer sq.MustExecSql("DROP TABLE todos")
+	s := server.New(":8080", sq)
+	s.Register(todos.Routes)
+	if err := s.Run(); err != nil {
+		log.Fatal("%v\n", err)
+	}
 }

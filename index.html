@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO List</title>
+    <script src="https://unpkg.com/htmx.org"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+}
+        h1 {
+            color: #333;
+}
+        .todo-item {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+}
+    </style>
+</head>
+<body>
+    <h1>TODO List</h1>
+
+    <!-- Form to add a new TODO -->
+    <form id="add-todo-form" hx-post="/todos" hx-swap="beforeend" hx-target="#todo-list">
+        <input type="text" name="title" placeholder="Enter a TODO item" required>
+        <button type="submit">Add</button>
+    </form>
+    <div id="todo-list"
+         hx-get="/todos"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+        <!-- TODO items will be loaded here dynamically -->
+    </div>
+</body>
+</html>
